@@ -144,7 +144,7 @@ const stamp = () => {
   const d = new Date(data.updatedAt), min = Math.max(0, Math.round((Date.now() - d) / 60000));
   const at = isNaN(d) ? 'unbekannt' : d.toLocaleString('de-DE', {day:'numeric', month:'long', hour:'2-digit', minute:'2-digit'});
   const ago = isNaN(d) || min >= 1440 ? '' : min < 1 ? ' (gerade eben)' : min < 60 ? ` (vor ${min} Min.)` : ` (vor ${Math.floor(min / 60)} Std.)`;
-  $('state').textContent = `Rocket League: ${offline ? 'aktuelle Werte gerade nicht erreichbar. Letzter Stand' : 'zuletzt aktualisiert'}: ${at}${ago}. Quelle: Rocket League Tracker.`;
+  $('state').textContent = `Rocket League: ${offline ? 'aktuelle Werte gerade nicht erreichbar. Letzter Stand' : 'zuletzt aktualisiert'}: ${at}${ago}. ${typeof data.source === 'string' && data.source ? data.source : 'Quelle: Rocket League Tracker.'}`;
 };
 const render = () => {
   for (const [id, name] of MODES) {

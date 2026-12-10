@@ -1,0 +1,18 @@
+{
+  "spielername": ["zKeven."],
+  "repo": "winterkrone/zkeven",
+  "zweig": "main",
+  "datei": "ranks.json",
+  "port": 49123,
+  "schritt": 9,
+  "playlists": {
+    "10": "1v1",
+    "11": "2v2",
+    "13": "3v3",
+    "27": "hoops",
+    "28": "rumble",
+    "29": "dropshot",
+    "30": "snowday"
+  },
+  "karriere_playlists": [1, 2, 3, 4]
+}
