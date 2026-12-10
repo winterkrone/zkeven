@@ -1,0 +1,40 @@
+# Holt alle 10 Minuten den Valorant-Rank und speichert ihn in valorant.json
+name: Valorant-Rank aktualisieren
+on:
+  schedule:
+    - cron: '4-59/10 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: valorant
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Repository holen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh auth setup-git
+          git clone --quiet --depth 1 "https://github.com/$GITHUB_REPOSITORY" repo
+      - name: Rank abrufen
+        working-directory: repo
+        env:
+          HENRIK_KEY: ${{ secrets.HENRIK_KEY }}
+          RIOT_NAME: zKev
+          RIOT_TAG: '999'
+          RIOT_REGION: eu
+        run: python3 scripts/valorant.py
+      - name: Speichern, falls sich etwas geändert hat
+        working-directory: repo
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add -A valorant.json 2>/dev/null || true
+          if git diff --cached --quiet; then echo "Keine Änderung"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit --quiet -m "Valorant-Rank aktualisieren"
+          git push --quiet origin HEAD:main

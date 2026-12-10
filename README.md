@@ -1,6 +1,8 @@
 # zKeven. Ranks
 
-Rocket-League-Ranks von zKeven. unter https://winterkrone.github.io/zkeven/
+Ranks von zKeven. in Rocket League und Valorant: https://winterkrone.github.io/zkeven/
 
 - `index.html`: die Website mit drei Designs
-- `ranks.json`: die aktuellen Werte, werden automatisch aktualisiert
+- `ranks.json`: Rocket-League-Werte, werden von Hand eingetragen
+- `valorant.json`: Valorant-Rank, wird automatisch aktualisiert
+- `.github/workflows/valorant.yml` und `scripts/valorant.py`: holen den Valorant-Rank alle 10 Minuten. Dafür muss das Secret `HENRIK_KEY` gesetzt sein.
