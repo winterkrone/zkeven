@@ -36,6 +36,8 @@ button{font:800 16px Text,system-ui,sans-serif;min-height:44px;padding:0 16px;bo
 main{width:min(720px,52vw);margin-left:4vw;padding:36px 0 40px;display:grid;gap:20px}
 h1{font:400 clamp(72px,10vw,136px)/.95 Titel,Impact,sans-serif;color:var(--name);transform:rotate(-3deg);transform-origin:0 100%;
  text-shadow:1px 1px 0 var(--shade),2px 2px 0 var(--shade),3px 3px 0 var(--shade),4px 4px 0 var(--shade),5px 5px 0 var(--shade),6px 6px 0 var(--shade),7px 7px 0 var(--shade)}
+.stream{justify-self:start;display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border-radius:4px;background:var(--mark);color:var(--on);font-weight:900;font-size:17px;text-decoration:none}
+.stream:hover{text-decoration:underline;text-underline-offset:4px}
 .pick{display:flex;flex-wrap:wrap;gap:8px}
 .pick button{display:flex;align-items:center;gap:10px;background:var(--box);color:var(--ink)}
 .pick button[aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--mark)}
@@ -93,6 +95,7 @@ footer a{color:inherit;font-weight:800}
 <canvas id="petals" aria-hidden="true"></canvas>
 <main>
   <h1>zKeven.</h1>
+  <a class="stream" href="https://www.twitch.tv/zkevenn_" target="_blank" rel="noopener">Twitch: zkevenn_</a>
   <div class="pick" role="group" aria-label="Design wählen">
     <button type="button" data-set="sakura"><i style="background:linear-gradient(90deg,#f9a9c4 33%,#fff7fa 33% 66%,#cf2c6b 66%)"></i>Sakura</button>
     <button type="button" data-set="blueten"><i style="background:linear-gradient(90deg,#23898a 33%,#c2167a 33% 66%,#ffc83d 66%)"></i>Blüten</button>
