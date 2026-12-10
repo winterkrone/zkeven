@@ -13,7 +13,8 @@ Es liest nichts vom Tracker.
 
 Wichtig: Die MMR ist nach Matches nur GESCHÄTZT. Rocket League verrät der
 Stats API die echte MMR nicht. Darum ab und zu mit korrektur.bat den echten Wert
-vom Tracker eintragen (zum Beispiel einmal am Tag oder nach dem Stream).
+eintragen (zum Beispiel einmal am Tag oder nach dem Stream).
+Ab Grand Champion I steht die MMR im Spiel im Playlist-Menü.
 Rang und Division ändern sich nur bei einer Korrektur.
 
 
@@ -49,7 +50,7 @@ Einrichten (einmal, ca. 10 Minuten)
 
 Echten Wert eintragen
 ---------------------
-korrektur.bat doppelklicken, Modus und MMR vom Tracker eingeben,
+korrektur.bat doppelklicken, Modus und MMR eingeben,
 Rang und Division optional. Die Website zeigt den neuen Wert nach etwa einer Minute.
 
 

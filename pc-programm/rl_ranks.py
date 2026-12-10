@@ -85,8 +85,8 @@ def anwenden(daten, aenderung, e):
             m["mmr"] = int(alt + (e["schritt"] if aenderung["sieg"] else -e["schritt"]))
             if isinstance(m.get("matches"), int):
                 m["matches"] += 1
-            daten["source"] = (f"Quelle: Rocket League Tracker, von Hand geprüft am {daten.get('geprueftAm', 'unbekannt')}. "
-                               "Seitdem nach jedem Match geschätzt.")
+            daten["source"] = (f"Werte von Hand eingetragen am {daten.get('geprueftAm', 'unbekannt')}, "
+                               "seitdem nach jedem Match geschätzt.")
             teil.append(f"{modus} {alt} → {m['mmr']}")
         k = daten.get("career")
         if aenderung.get("karriere") and isinstance(k, dict):
@@ -112,7 +112,7 @@ def anwenden(daten, aenderung, e):
         if isinstance(m.get("peak"), int) and m["mmr"] > m["peak"]:
             m["peak"] = m["mmr"]
         daten["geprueftAm"] = datum_de(dt.datetime.fromisoformat(t))
-        daten["source"] = f"Quelle: Rocket League Tracker, von Hand geprüft am {daten['geprueftAm']}."
+        daten["source"] = f"Werte von Hand eingetragen am {daten['geprueftAm']}."
         daten["updatedAt"] = t
         return f"{modus} von Hand: {alt} → {m['mmr']}"
 

@@ -121,7 +121,6 @@ footer a{color:inherit;font-weight:800}
   <footer class="box">
     <p id="state"></p>
     <p id="valo-state" hidden></p>
-    <a href="https://rocketleague.tracker.network/rocket-league/profile/epic/zKeven./overview" rel="noopener">Profil auf Rocket League Tracker</a>
     <a href="impressum.html">Impressum</a>
     <a href="datenschutz.html">Datenschutz</a>
   </footer>
@@ -144,7 +143,7 @@ const stamp = () => {
   const d = new Date(data.updatedAt), min = Math.max(0, Math.round((Date.now() - d) / 60000));
   const at = isNaN(d) ? 'unbekannt' : d.toLocaleString('de-DE', {day:'numeric', month:'long', hour:'2-digit', minute:'2-digit'});
   const ago = isNaN(d) || min >= 1440 ? '' : min < 1 ? ' (gerade eben)' : min < 60 ? ` (vor ${min} Min.)` : ` (vor ${Math.floor(min / 60)} Std.)`;
-  $('state').textContent = `Rocket League: ${offline ? 'aktuelle Werte gerade nicht erreichbar. Letzter Stand' : 'zuletzt aktualisiert'}: ${at}${ago}. ${typeof data.source === 'string' && data.source ? data.source : 'Quelle: Rocket League Tracker.'}`;
+  $('state').textContent = `Rocket League: ${offline ? 'aktuelle Werte gerade nicht erreichbar. Letzter Stand' : 'zuletzt aktualisiert'}: ${at}${ago}. ${typeof data.source === 'string' && data.source ? data.source : 'Werte von Hand eingetragen.'}`;
 };
 const render = () => {
   for (const [id, name] of MODES) {

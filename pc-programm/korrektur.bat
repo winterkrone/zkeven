@@ -8,7 +8,7 @@ set MMR=
 set RANG=
 set DIV=
 set /p MODUS=Modus: 
-set /p MMR=MMR laut Tracker: 
+set /p MMR=MMR: 
 set /p RANG=Rang, z.B. Grand Champion III (leer = gleich lassen): 
 set /p DIV=Division, z.B. Division II (leer = gleich lassen): 
 if not defined RANG (%PY% rl_ranks.py setze %MODUS% %MMR%) else if not defined DIV (%PY% rl_ranks.py setze %MODUS% %MMR% "%RANG%") else (%PY% rl_ranks.py setze %MODUS% %MMR% "%RANG%" "%DIV%")

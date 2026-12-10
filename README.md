@@ -11,5 +11,5 @@ Ranks von zKeven. in Rocket League und Valorant: https://winterkrone.github.io/z
 
 Läuft auf zKevens PC. Liest nach jedem Match die offizielle Rocket League Stats API
 (lokal) und passt die MMR in `ranks.json` geschätzt an (±9 pro Ranked-Match).
-Echte Werte vom Tracker trägt man mit `korrektur.bat` ein. Anleitung: `pc-programm/ANLEITUNG.txt`.
+Echte Werte trägt man mit `korrektur.bat` ein. Anleitung: `pc-programm/ANLEITUNG.txt`.
 Der GitHub-Schlüssel steht nur in `token.txt` auf dem PC und nie im Repo.
