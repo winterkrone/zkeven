@@ -43,6 +43,7 @@ h1{font:400 clamp(72px,10vw,136px)/.95 Titel,Impact,sans-serif;color:var(--name)
 .val{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;margin:8px 0 16px}
 .val .num{font-size:60px}
 .val b{font-weight:800;line-height:1.25}
+#valo{min-height:270px}
 #valo .val b{font-size:20px}
 #valo .facts{grid-template-columns:repeat(2,1fr)}
 .duo .val{gap:4px 12px}.duo .num{font-size:52px}.duo .val b{font-size:15px}
@@ -88,6 +89,7 @@ footer a{color:inherit;font-weight:800}
     <button type="button" data-set="grinsen"><i style="background:linear-gradient(90deg,#01c8df 33%,#ffd21f 33% 66%,#d8261b 66%)"></i>Grinsen</button>
     <button type="button" data-set="meer"><i style="background:linear-gradient(90deg,#43c0c6 33%,#fdf0c4 33% 66%,#f04a2a 66%)"></i>Meer</button>
   </div>
+  <section class="box" id="valo"></section>
   <section class="box" id="m-2v2"></section>
   <div class="duo">
     <section class="box" id="m-1v1"></section>
@@ -103,7 +105,6 @@ footer a{color:inherit;font-weight:800}
     <h2>Rocket-League-Karriere</h2>
     <dl class="facts" id="career"></dl>
   </section>
-  <section class="box" id="valo" hidden></section>
   <footer class="box">
     <p id="state"></p>
     <p id="valo-state" hidden></p>
@@ -114,7 +115,7 @@ footer a{color:inherit;font-weight:800}
 <script>
 {
 const root = document.documentElement, $ = id => document.getElementById(id);
-const MODES = [['1v1','1v1 Duel'],['2v2','2v2 Doubles'],['3v3','3v3 Standard'],['hoops','Hoops'],['rumble','Rumble'],['dropshot','Dropshot'],['snowday','Snow Day']];
+const MODES = [['1v1','1v1 Duel'],['2v2','Rocket League 2v2'],['3v3','3v3 Standard'],['hoops','Hoops'],['rumble','Rumble'],['dropshot','Dropshot'],['snowday','Snow Day']];
 const CAREER = [['wins','Siege'],['goals','Tore'],['saves','Paraden'],['assists','Vorlagen'],['mvps','MVPs'],['shotRate','Trefferquote']];
 const ok = x => typeof x === 'number' && isFinite(x);
 const n = x => ok(x) ? String(Math.round(x)).replace(/\B(?=(\d{3})+$)/g, '.') : '–';
@@ -182,6 +183,7 @@ const showValo = v => {
   if (f.length) box.append(el('dl', 'facts', ...facts(f)));
   const d = new Date(v.updatedAt);
   $('valo-state').textContent = (isNaN(d) ? '' : `Valorant: letzte Änderung ${d.toLocaleString('de-DE', {day:'numeric', month:'long', hour:'2-digit', minute:'2-digit'})}. `) + 'Daten über HenrikDev, nicht von Riot Games unterstützt.';
+  box.dataset.ok = '1';
   box.hidden = $('valo-state').hidden = false;
 };
 const loadValo = async () => {
@@ -193,7 +195,9 @@ const loadValo = async () => {
       if (typeof v.rank === 'string' && ok(v.rr)) { showValo(v); return; }
     } catch {}
   }
+  if (!$('valo').dataset.ok) $('valo').hidden = true;
 };
+$('valo').replaceChildren(el('h2', '', 'Valorant'));
 loadValo();
 setInterval(() => { if (!document.hidden) loadValo(); }, 120000);
 }
