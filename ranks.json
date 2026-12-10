@@ -1,19 +1,19 @@
 {
-  "updatedAt": "2026-12-09T21:48:43+01:00",
+  "updatedAt": "2026-12-10T16:29:34+01:00",
   "modes": {
     "1v1": {
-      "mmr": 1158,
-      "rank": "Champion III",
-      "div": "Division IV",
+      "mmr": 1168,
+      "rank": "Grand Champion I",
+      "div": "Division I",
       "ssl": 1342
     },
     "2v2": {
-      "mmr": 1817,
+      "mmr": 1827,
       "rank": "Grand Champion III",
       "div": "Division III",
       "ssl": 1860,
       "peak": 1898,
-      "matches": 923,
+      "matches": 945,
       "top": 0.3
     },
     "3v3": {
@@ -48,11 +48,11 @@
     }
   },
   "career": {
-    "wins": 11332,
-    "goals": 36320,
-    "saves": 33518,
-    "assists": 10939,
-    "mvps": 5876,
+    "wins": 11344,
+    "goals": 36356,
+    "saves": 33548,
+    "assists": 10952,
+    "mvps": 5882,
     "shotRate": 44.3
   }
 }
