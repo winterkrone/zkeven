@@ -60,6 +60,10 @@ h1{font:400 clamp(72px,10vw,136px)/.95 Titel,Impact,sans-serif;color:var(--name)
 .extra .val b{font-size:15px}
 .extra .bar{height:5px;margin-top:8px}.extra .bar i{border-right-width:2px}
 .extra .ends{font-size:13px;font-weight:600;color:var(--soft);margin-top:3px}
+.live{margin-top:18px}
+.live p{font-size:14px;font-weight:800;display:flex;align-items:center;gap:8px;margin-bottom:2px}
+.live p::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--mark)}
+.live iframe{display:block;width:290px;height:132px;border:0;margin-left:-8px;color-scheme:normal}
 footer{display:grid;gap:12px;justify-items:start}
 footer a{color:inherit;font-weight:800}
 
@@ -112,12 +116,33 @@ footer a{color:inherit;font-weight:800}
 const root = document.documentElement, $ = id => document.getElementById(id);
 const MODES = [['1v1','1v1 Duel'],['2v2','2v2 Doubles'],['3v3','3v3 Standard'],['hoops','Hoops'],['rumble','Rumble'],['dropshot','Dropshot'],['snowday','Snow Day']];
 const CAREER = [['wins','Siege'],['goals','Tore'],['saves','Paraden'],['assists','Vorlagen'],['mvps','MVPs'],['shotRate','Trefferquote']];
+// Live-Overlays von tracker.gg: hier die Nummer aus dem Editor-Link eintragen
+const OVERLAYS = {'1v1':'17fdd7e7-494b-41e3-ba91-cec3b3a60ff4', '2v2':'', '3v3':''};
 const ok = x => typeof x === 'number' && isFinite(x);
 const n = x => ok(x) ? String(Math.round(x)).replace(/\B(?=(\d{3})+$)/g, '.') : '–';
 const pct = x => ok(x) ? String(x).replace('.', ',') + '\u00a0%' : '–';
 const el = (tag, cls, ...kids) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...kids); return e; };
 const facts = list => list.map(([k, v]) => el('div', '', el('dt', '', k), el('dd', '', v)));
 let data = null, offline = false;
+
+// Jeder Kasten hat einen Teil für die Werte und, falls vorhanden, darunter das Overlay
+const slots = {};
+for (const [id, name] of MODES) {
+  const box = $('m-' + id), slot = slots[id] = el('div');
+  box.replaceChildren(slot);
+  if (!/^[0-9a-f-]{36}$/.test(OVERLAYS[id] || '')) continue;
+  const f = el('iframe');
+  f.title = name + ': Live-Rank vom Tracker';
+  f.setAttribute('sandbox', 'allow-scripts allow-same-origin');
+  f.setAttribute('scrolling', 'no');
+  f.loading = 'lazy';
+  f.src = 'https://tracker.gg/overlays/overlay/' + OVERLAYS[id];
+  box.append(el('div', 'live', el('p', '', 'Live vom Tracker'), f));
+  const fit = new ResizeObserver(() => { f.style.zoom = Math.min(1.15, slot.clientWidth / 284).toFixed(3); });
+  fit.observe(slot);
+}
+setInterval(() => { if (!document.hidden) document.querySelectorAll('.live iframe').forEach(f => { f.src = f.src; }); }, 300000);
+
 
 const stamp = () => {
   if (!data) { $('state').textContent = 'Werte werden geladen …'; return; }
@@ -128,8 +153,8 @@ const stamp = () => {
 };
 const render = () => {
   for (const [id, name] of MODES) {
-    const box = $('m-' + id), m = data?.modes?.[id] || {};
-    box.replaceChildren(el(box.classList.contains('box') ? 'h2' : 'h3', '', name),
+    const box = slots[id], m = data?.modes?.[id] || {};
+    box.replaceChildren(el(box.parentElement.classList.contains('box') ? 'h2' : 'h3', '', name),
       el('div', 'val', el('span', 'num', n(m.mmr)), el('b', '', String(m.rank || '–'), el('br'), String(m.div || ''))));
     const has = ok(m.mmr) && ok(m.ssl) && m.ssl > 0, fill = el('i');
     fill.style.width = (has ? Math.min(100, m.mmr / m.ssl * 100).toFixed(1) : 0) + '%';
