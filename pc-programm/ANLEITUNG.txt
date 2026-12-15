@@ -1,68 +1,49 @@
-zKeven. Ranks – Programm für zKevens PC
-========================================
+RL MMR-Leser für zKeven.
+========================
 
 Was es macht
 ------------
-Nach jedem Ranked-Match schaut das Programm, ob zKeven gewonnen oder verloren hat.
-Dann ändert es die MMR auf der Website um 9 Punkte nach oben oder unten.
-Außerdem zählt es Siege, Tore, Paraden und Vorlagen zur Karriere dazu.
+Bei jedem Suchstart schreibt Rocket League die echte MMR der gesuchten Playlist in
+die Datei Launch.log. Dieses Programm liest NUR diese bestätigten Werte für die
+Ranked-Modi (1v1, 2v2, 3v3, Hoops, Rumble, Dropshot, Snowday, Heatseeker) und lädt
+sie für die Website hoch. Es schätzt nichts und rechnet nichts dazu.
 
-Es liest nur die offizielle Stats API von Rocket League (läuft lokal auf dem PC)
-und schreibt über die offizielle GitHub-Schnittstelle in ranks.json.
-Es liest nichts vom Tracker.
+Einmalig einrichten
+-------------------
+1. Python installieren (python.org, beim Installieren "Add python.exe to PATH" anhaken).
+   Kommt bei "py" die Meldung "No runtimes are installed": im cmd-Fenster
+   "py install default" eingeben.
+2. In einstellungen.json steht bei "konto_name" "zKeven.". Das muss genau der
+   Ingame-Name sein. Nur Werte dieses Kontos werden hochgeladen.
+3. GitHub-Token anlegen: github.com > Settings > Developer settings >
+   Personal access tokens > Fine-grained tokens > Generate new token
+     - Repository access: Only select repositories > winterkrone/zkeven
+     - Permissions > Repository permissions > Contents: Read and write
+     - Ablaufdatum setzen (z. B. 1 Jahr)
+   Den Token in eine Datei token.txt in diesem Ordner kopieren.
+   Beim ersten Start wird er mit Windows-Datenschutz verschlüsselt (token.dat)
+   und token.txt gelöscht. token.dat funktioniert nur auf diesem PC und Konto.
+   Den Token nie im Stream zeigen und nie ins Repo hochladen.
 
-Wichtig: Die MMR ist nach Matches nur GESCHÄTZT. Rocket League verrät der
-Stats API die echte MMR nicht. Darum ab und zu mit korrektur.bat den echten Wert
-eintragen (zum Beispiel einmal am Tag oder nach dem Stream).
-Ab Grand Champion I steht die MMR im Spiel im Playlist-Menü.
-Rang und Division ändern sich nur bei einer Korrektur.
+Benutzen
+--------
+- start.bat vor dem Zocken starten und offen lassen (gern minimiert).
+- test.bat zeigt einmal alle bestätigten Werte, ohne etwas hochzuladen.
 
+Wichtig zu wissen
+-----------------
+- Der Wert kommt beim SUCHSTART, nicht am Matchende. Das letzte Match einer Session
+  erscheint erst bei der nächsten Suche. Tipp: zum Schluss kurz eine Suche starten
+  und abbrechen.
+- Immer nur EINE Playlist gleichzeitig suchen, sonst gibt es keinen Wert.
+- In einer Party gibt es nur einen Wert, wenn zKeven die Suche startet.
+- Casual, Training und private Matches werden ignoriert.
+- Die Website liest die Daten aus dem Branch "mmr-daten" (legt das Programm selbst an).
 
-Einrichten (einmal, ca. 10 Minuten)
------------------------------------
-1. Python installieren
-   python.org -> Downloads -> Python 3 für Windows.
-   Beim Installieren unten "Add python.exe to PATH" anhaken.
-
-2. Stats API in Rocket League einschalten
-   Rocket League schließen. Diese Datei mit dem Editor öffnen:
-     C:\Program Files\Epic Games\rocketleague\TAGame\Config\TAStatsAPI.ini
-   (Gibt es sie nicht, dann DefaultStatsAPI.ini im selben Ordner.)
-   Unter [TAGame.MatchStatsExporter_TA] diese Zeilen so setzen:
-     PacketSendRate=1
-     Port=49123
-   Speichern. Ohne PacketSendRate größer als 0 weiß das Programm nicht,
-   welcher Modus gespielt wird.
-
-3. token.txt anlegen
-   Den Schlüssel bekommst du privat vom Website-Betreuer (nicht im Chat
-   oder Stream zeigen!). Im Ordner dieses Programms eine Datei token.txt
-   anlegen und nur den Schlüssel hineinschreiben.
-
-4. Testen
-   test.bat doppelklicken. Es sollte "GitHub OK" erscheinen.
-
-5. Starten
-   start.bat doppelklicken und das Fenster offen lassen, solange gespielt wird.
-   Tipp: Eine Verknüpfung zu start.bat in den Autostart legen
-   (Windows-Taste + R, shell:startup eingeben, Verknüpfung hineinziehen).
-
-
-Echten Wert eintragen
+Heatseeker (einmalig)
 ---------------------
-korrektur.bat doppelklicken, Modus und MMR eingeben,
-Rang und Division optional. Die Website zeigt den neuen Wert nach etwa einer Minute.
-
-
-Gut zu wissen
--------------
-- Casual, private Matches, Turniere und Training ändern die MMR nicht.
-- Wird ein Match vor dem Ende verlassen, ändert sich nichts. Dann bitte korrigieren.
-- Ist das Internet weg, merkt sich das Programm die Änderungen (offen.json)
-  und lädt sie später hoch.
-- Die Playlist-Nummern in einstellungen.json (10 = 1v1, 11 = 2v2, 13 = 3v3,
-  27 = Hoops, 28 = Rumble, 29 = Dropshot, 30 = Snow Day) stehen nicht in der
-  offiziellen Anleitung, sie sind aber seit Jahren so. Das Programm schreibt nach
-  jedem Match die Nummer ins Fenster. Passt sie nicht zum Modus, die Zahl in
-  einstellungen.json ändern.
-- 9 Punkte pro Match ist ein Mittelwert. Ändern unter "schritt" in einstellungen.json.
+Die Playlist-Nummer von Ranked Heatseeker ist noch nicht bekannt. Einmal Ranked
+Heatseeker suchen, während start.bat läuft. Im Fenster erscheint dann z. B.:
+    Unbekannte Playlist 34: ... MMR
+    Wenn das Ranked Heatseeker war:  py rl_mmr_leser.py zuordnen 34 heatseeker
+Diesen Befehl in diesem Ordner ausführen (im Explorer in die Adresszeile cmd tippen).

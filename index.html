@@ -111,7 +111,7 @@ footer a{color:inherit;font-weight:800}
   <section class="box">
     <h2>Extra-Modi</h2>
     <div class="extra">
-      <div id="m-hoops"></div><div id="m-rumble"></div><div id="m-dropshot"></div><div id="m-snowday"></div>
+      <div id="m-hoops"></div><div id="m-rumble"></div><div id="m-dropshot"></div><div id="m-snowday"></div><div id="m-heatseeker"></div>
     </div>
   </section>
   <section class="box">
@@ -129,7 +129,7 @@ footer a{color:inherit;font-weight:800}
 <script>
 {
 const root = document.documentElement, $ = id => document.getElementById(id);
-const MODES = [['1v1','1v1 Duel'],['2v2','Rocket League 2v2'],['3v3','3v3 Standard'],['hoops','Hoops'],['rumble','Rumble'],['dropshot','Dropshot'],['snowday','Snow Day']];
+const MODES = [['1v1','1v1 Duel'],['2v2','Rocket League 2v2'],['3v3','3v3 Standard'],['hoops','Hoops'],['rumble','Rumble'],['dropshot','Dropshot'],['snowday','Snow Day'],['heatseeker','Heatseeker']];
 const CAREER = [['wins','Siege'],['goals','Tore'],['saves','Paraden'],['assists','Vorlagen'],['mvps','MVPs'],['shotRate','Trefferquote']];
 const ok = x => typeof x === 'number' && isFinite(x);
 const n = x => ok(x) ? String(Math.round(x)).replace(/\B(?=(\d{3})+$)/g, '.') : '–';
@@ -137,22 +137,29 @@ const pct = x => ok(x) ? String(x).replace('.', ',') + '\u00a0%' : '–';
 const el = (tag, cls, ...kids) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...kids); return e; };
 const facts = list => list.map(([k, v]) => el('div', '', el('dt', '', k), el('dd', '', v)));
 let data = null, offline = false;
+// Echte MMR: nur Werte, die Rocket League beim Suchstart ins Log schreibt (PC-Programm lädt sie hoch).
+const MMR_URL = 'https://raw.githubusercontent.com/winterkrone/zkeven/mmr-daten/mmr_bestaetigt.json';
+let live = null, liveOffline = false;
+const when = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleString('de-DE', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'}); };
 
 const stamp = () => {
-  if (!data) { $('state').textContent = 'Werte werden geladen …'; return; }
-  const d = new Date(data.updatedAt), min = Math.max(0, Math.round((Date.now() - d) / 60000));
-  const at = isNaN(d) ? 'unbekannt' : d.toLocaleString('de-DE', {day:'numeric', month:'long', hour:'2-digit', minute:'2-digit'});
-  const ago = isNaN(d) || min >= 1440 ? '' : min < 1 ? ' (gerade eben)' : min < 60 ? ` (vor ${min} Min.)` : ` (vor ${Math.floor(min / 60)} Std.)`;
-  $('state').textContent = `Rocket League: ${offline ? 'aktuelle Werte gerade nicht erreichbar. Letzter Stand' : 'zuletzt aktualisiert'}: ${at}${ago}. ${typeof data.source === 'string' && data.source ? data.source : 'Werte von Hand eingetragen.'}`;
+  if (!live && !liveOffline) { $('state').textContent = 'Werte werden geladen …'; return; }
+  const z = live?.zuletzt_bestaetigt, d = new Date(z), min = Math.max(0, Math.round((Date.now() - d) / 60000));
+  const at = !z || isNaN(d) ? '' : d.toLocaleString('de-DE', {day:'numeric', month:'long', hour:'2-digit', minute:'2-digit'});
+  const ago = !at || min >= 1440 ? '' : min < 1 ? ' (gerade eben)' : min < 60 ? ` (vor ${min} Min.)` : ` (vor ${Math.floor(min / 60)} Std.)`;
+  const info = 'Nur echte MMR aus dem Spiel, bestätigt beim Start einer Ranked-Suche. Nichts geschätzt.';
+  $('state').textContent = liveOffline
+    ? `Rocket League: aktuelle Werte gerade nicht erreichbar.${at ? ` Letzter Stand: ${at}.` : ''} ${info}`
+    : `Rocket League: ${at ? `zuletzt bestätigt ${at}${ago}.` : 'noch keine bestätigten Werte.'} ${info}`;
 };
 const render = () => {
   for (const [id, name] of MODES) {
-    const box = $('m-' + id), m = data?.modes?.[id] || {};
+    const box = $('m-' + id), m = data?.modes?.[id] || {}, c = live?.modi?.[id], mmr = ok(c?.mmr) ? c.mmr : null;
     box.replaceChildren(el(box.classList.contains('box') ? 'h2' : 'h3', '', name),
-      el('div', 'val', el('span', 'num', n(m.mmr)), el('b', '', String(m.rank || '–'), el('br'), String(m.div || ''))));
-    const has = ok(m.mmr) && ok(m.ssl) && m.ssl > 0, fill = el('i');
-    fill.style.width = (has ? Math.min(100, m.mmr / m.ssl * 100).toFixed(1) : 0) + '%';
-    box.append(el('div', 'bar', fill), el('div', 'ends', el('span', '', !has ? '–' : m.mmr >= m.ssl ? 'SSL erreicht' : `${n(m.ssl - m.mmr)} MMR bis SSL`), el('span', '', `SSL: ${n(m.ssl)}`)));
+      el('div', 'val', el('span', 'num', n(mmr)), el('b', '', mmr === null ? 'noch kein' : 'bestätigt', el('br'), mmr === null ? 'bestätigter Wert' : when(c.bestaetigt_am))));
+    const has = ok(mmr) && ok(m.ssl) && m.ssl > 0, fill = el('i');
+    fill.style.width = (has ? Math.min(100, mmr / m.ssl * 100).toFixed(1) : 0) + '%';
+    box.append(el('div', 'bar', fill), el('div', 'ends', el('span', '', !has ? '–' : mmr >= m.ssl ? 'SSL erreicht' : `${n(m.ssl - mmr)} MMR bis SSL`), el('span', '', `SSL: ${n(m.ssl)}`)));
     if (id === '2v2') box.append(el('dl', 'facts', ...facts([['Season-Peak', n(m.peak)], ['Matches', n(m.matches)], ['Im Tracker', ok(m.top) ? 'Top ' + pct(m.top) : '–']])));
   }
   $('career').replaceChildren(...facts(CAREER.map(([k, l]) => [l, k === 'shotRate' ? pct(data?.career?.[k]) : n(data?.career?.[k])])));
@@ -167,13 +174,23 @@ let saved; try { saved = localStorage.getItem('design'); } catch {}
 theme(picks.some(b => b.dataset.set === saved) ? saved : root.dataset.t);
 picks.forEach(b => b.onclick = () => { theme(b.dataset.set); try { localStorage.setItem('design', b.dataset.set); } catch {} });
 
-// Werte stehen in ranks.json. Eine offene Seite schaut jede Minute nach neuen.
+// MMR kommt aus mmr_bestaetigt.json (Branch mmr-daten), SSL-Grenzen und Karriere aus ranks.json.
+// Eine offene Seite schaut jede Minute nach neuen Werten.
 const load = async () => {
+  const t = '?t=' + Math.floor(Date.now() / 60000);
   try {
-    const r = await fetch('ranks.json?t=' + Math.floor(Date.now() / 60000), {cache: 'no-store'});
+    const r = await fetch('ranks.json' + t, {cache: 'no-store'});
     if (!r.ok) throw 0;
-    data = await r.json(); offline = false; render();
-  } catch { offline = true; if (data) stamp(); else $('state').textContent = 'Die Werte konnten nicht geladen werden. Lade die Seite bitte neu.'; }
+    data = await r.json(); offline = false;
+  } catch { offline = true; }
+  try {
+    const r = await fetch(MMR_URL + t, {cache: 'no-store'});
+    if (r.status === 404) live = {modi: {}, zuletzt_bestaetigt: null};
+    else if (!r.ok) throw 0;
+    else { const v = await r.json(); if (v && typeof v.modi === 'object') live = v; else throw 0; }
+    liveOffline = false;
+  } catch { liveOffline = true; }
+  render();
 };
 load();
 setInterval(() => { if (!document.hidden) load(); }, 60000);
