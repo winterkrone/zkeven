@@ -25,10 +25,16 @@ Einmalig einrichten
    und token.txt gelöscht. token.dat funktioniert nur auf diesem PC und Konto.
    Den Token nie im Stream zeigen und nie ins Repo hochladen.
 
-Benutzen
---------
-- start.bat vor dem Zocken starten und offen lassen (gern minimiert).
+Benutzen (empfohlen: Autostart)
+-------------------------------
+- autostart-einrichten.bat einmal doppelklicken. Ab dann startet der MMR-Leser
+  automatisch mit Windows und läuft unsichtbar im Hintergrund. Er wartet einfach,
+  bis Rocket League läuft. Es muss nichts mehr geöffnet werden.
+  Was er macht, steht in protokoll.txt in diesem Ordner.
+- autostart-entfernen.bat schaltet das wieder ab und beendet ihn.
+- Ohne Autostart: start.bat vor dem Zocken starten und offen lassen.
 - test.bat zeigt einmal alle bestätigten Werte, ohne etwas hochzuladen.
+- Den Ordner nach dem Einrichten nicht mehr verschieben (sonst Autostart neu einrichten).
 
 Wichtig zu wissen
 -----------------
@@ -47,3 +53,4 @@ Heatseeker suchen, während start.bat läuft. Im Fenster erscheint dann z. B.:
     Unbekannte Playlist 34: ... MMR
     Wenn das Ranked Heatseeker war:  py rl_mmr_leser.py zuordnen 34 heatseeker
 Diesen Befehl in diesem Ordner ausführen (im Explorer in die Adresszeile cmd tippen).
+Läuft der Leser im Hintergrund, steht die Zeile in protokoll.txt.

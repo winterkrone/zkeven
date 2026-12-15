@@ -17,6 +17,8 @@ Befehle:
   py rl_mmr_leser.py zuordnen 34 heatseeker  Playlist-Nummer einem Modus zuordnen
   py rl_mmr_leser.py --ordner "C:\\...\\Logs"  anderen Log-Ordner verwenden
   py rl_mmr_leser.py --ohne-upload           nichts hochladen
+  py rl_mmr_leser.py --still                 unsichtbar im Hintergrund (Autostart), Ausgabe in protokoll.txt
+  py rl_mmr_leser.py --stoppen               Hintergrund-Programm beenden
 """
 
 import base64
@@ -25,7 +27,9 @@ import json
 import math
 import os
 import re
+import socket
 import sys
+import threading
 import time
 import urllib.error
 import urllib.request
@@ -37,6 +41,9 @@ AUSGABE = os.path.join(ORDNER, "mmr_bestaetigt.json")
 TOKEN_TXT = os.path.join(ORDNER, "token.txt")
 TOKEN_DAT = os.path.join(ORDNER, "token.dat")
 GITHUB_API = os.environ.get("RL_GITHUB_API", "https://api.github.com")
+PROTOKOLL = os.path.join(ORDNER, "protokoll.txt")
+SPERR_PORT = 47231  # nur lokal: sorgt dafür, dass das Programm nur einmal läuft
+STOPP = threading.Event()
 
 STANDARD = {
     "konto_name": "",
@@ -517,16 +524,82 @@ def befehl_zuordnen(e, args):
     print(f"Playlist {pl} -> {modus}. Gespeichert.")
 
 
+def einzige_instanz():
+    """Belegt einen lokalen Port. Klappt das nicht, läuft das Programm schon."""
+    s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    if hasattr(socket, "SO_EXCLUSIVEADDRUSE"):
+        s.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+    try:
+        s.bind(("127.0.0.1", SPERR_PORT))
+    except OSError:
+        s.close()
+        return None
+    s.listen(2)
+
+    def warten():
+        while not STOPP.is_set():
+            try:
+                c, _ = s.accept()
+                with c:
+                    if c.recv(16).startswith(b"stop"):
+                        STOPP.set()
+            except OSError:
+                return
+
+    threading.Thread(target=warten, daemon=True).start()
+    return s
+
+
+def befehl_stoppen():
+    try:
+        with socket.create_connection(("127.0.0.1", SPERR_PORT), timeout=3) as c:
+            c.sendall(b"stop")
+        print("Hintergrund-Programm wird beendet.")
+    except OSError:
+        print("Es läuft gerade kein Hintergrund-Programm.")
+
+
+def still_machen():
+    """Ohne Fenster: alle Ausgaben in protokoll.txt (wird bei über 1 MB neu angefangen)."""
+    try:
+        if os.path.getsize(PROTOKOLL) > 1_000_000:
+            os.replace(PROTOKOLL, PROTOKOLL + ".alt")
+    except OSError:
+        pass
+    f = open(PROTOKOLL, "a", encoding="utf-8", buffering=1)
+    sys.stdout = sys.stderr = f
+
+
 def main():
     args = sys.argv[1:]
+    if "--still" in args or sys.stdout is None:
+        still_machen()
     e = einstellungen_laden()
     if args and args[0] == "zuordnen":
         return befehl_zuordnen(e, args[1:])
+    if "--stoppen" in args:
+        return befehl_stoppen()
     ordner_arg = None
     if "--ordner" in args:
         i = args.index("--ordner")
         ordner_arg = args[i + 1] if i + 1 < len(args) else None
-    ordner = log_ordner_finden(ordner_arg)
+    sperre = None
+    if "--einmal" not in args:
+        sperre = einzige_instanz()
+        if sperre is None:
+            log("Das Programm läuft schon (z. B. im Hintergrund per Autostart). Neue Werte stehen in protokoll.txt.")
+            log("Zum Beenden: autostart-entfernen.bat oder  py rl_mmr_leser.py --stoppen")
+            return
+    while True:
+        try:
+            ordner = log_ordner_finden(ordner_arg)
+            break
+        except SystemExit as f:
+            if "--still" not in args:
+                raise
+            log(f"{f} Neuer Versuch in 1 Minute.")
+            if STOPP.wait(60):
+                return
     speicher = Speicher(e)
 
     # ältere Sitzungen (Backups) einmal leise einlesen, dann Launch.log
@@ -572,13 +645,14 @@ def main():
         log(f"Upload aus: {uploader.grund}. Werte werden nur lokal gespeichert.")
     log("Warte auf neue Suchen ... (Fenster offen lassen, Strg+C beendet)")
     try:
-        while True:
+        while not STOPP.is_set():
             leser.schritt()
             uploader.schritt()
-            time.sleep(2)
+            STOPP.wait(2)
     except KeyboardInterrupt:
-        speicher.speichern()
-        log("Beendet.")
+        pass
+    speicher.speichern()
+    log("Beendet.")
 
 
 if __name__ == "__main__":
