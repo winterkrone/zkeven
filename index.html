@@ -143,20 +143,33 @@ let live = null, liveOffline = false;
 const when = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleString('de-DE', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'}); };
 
 const stamp = () => {
-  if (!live && !liveOffline) { $('state').textContent = 'Werte werden geladen …'; return; }
-  const z = live?.zuletzt_bestaetigt, d = new Date(z), min = Math.max(0, Math.round((Date.now() - d) / 60000));
-  const at = !z || isNaN(d) ? '' : d.toLocaleString('de-DE', {day:'numeric', month:'long', hour:'2-digit', minute:'2-digit'});
+  const z = live?.zuletzt_bestaetigt;
+  if (!z) {   // noch keine bestätigten Werte vom Programm: alter Stand wie bisher
+    if (!data) { $('state').textContent = 'Werte werden geladen …'; return; }
+    const d = new Date(data.updatedAt), min = Math.max(0, Math.round((Date.now() - d) / 60000));
+    const at = isNaN(d) ? 'unbekannt' : d.toLocaleString('de-DE', {day:'numeric', month:'long', hour:'2-digit', minute:'2-digit'});
+    const ago = isNaN(d) || min >= 1440 ? '' : min < 1 ? ' (gerade eben)' : min < 60 ? ` (vor ${min} Min.)` : ` (vor ${Math.floor(min / 60)} Std.)`;
+    $('state').textContent = `Rocket League: ${offline ? 'aktuelle Werte gerade nicht erreichbar. Letzter Stand' : 'zuletzt aktualisiert'}: ${at}${ago}. ${typeof data.source === 'string' && data.source ? data.source : 'Werte von Hand eingetragen.'}`;
+    return;
+  }
+  const d = new Date(z), min = Math.max(0, Math.round((Date.now() - d) / 60000));
+  const at = isNaN(d) ? '' : d.toLocaleString('de-DE', {day:'numeric', month:'long', hour:'2-digit', minute:'2-digit'});
   const ago = !at || min >= 1440 ? '' : min < 1 ? ' (gerade eben)' : min < 60 ? ` (vor ${min} Min.)` : ` (vor ${Math.floor(min / 60)} Std.)`;
-  const info = 'Nur echte MMR aus dem Spiel, bestätigt beim Start einer Ranked-Suche. Nichts geschätzt.';
+  const alt = MODES.some(([id]) => !ok(live?.modi?.[id]?.mmr) && ok(data?.modes?.[id]?.mmr));
+  const info = 'Echte MMR aus dem Spiel, bestätigt beim Start einer Ranked-Suche.' + (alt ? ' Modi ohne „bestätigt“ zeigen noch den alten Stand.' : '');
   $('state').textContent = liveOffline
-    ? `Rocket League: aktuelle Werte gerade nicht erreichbar.${at ? ` Letzter Stand: ${at}.` : ''} ${info}`
-    : `Rocket League: ${at ? `zuletzt bestätigt ${at}${ago}.` : 'noch keine bestätigten Werte.'} ${info}`;
+    ? `Rocket League: aktuelle Werte gerade nicht erreichbar. Letzter Stand: ${at}. ${info}`
+    : `Rocket League: zuletzt bestätigt ${at}${ago}. ${info}`;
 };
 const render = () => {
   for (const [id, name] of MODES) {
-    const box = $('m-' + id), m = data?.modes?.[id] || {}, c = live?.modi?.[id], mmr = ok(c?.mmr) ? c.mmr : null;
+    // Bestätigter Wert vom PC-Programm, sonst bis dahin der alte Stand aus ranks.json
+    const box = $('m-' + id), m = data?.modes?.[id] || {}, c = live?.modi?.[id], neu = ok(c?.mmr);
+    const mmr = neu ? c.mmr : (ok(m.mmr) ? m.mmr : null);
     box.replaceChildren(el(box.classList.contains('box') ? 'h2' : 'h3', '', name),
-      el('div', 'val', el('span', 'num', n(mmr)), el('b', '', mmr === null ? 'noch kein' : 'bestätigt', el('br'), mmr === null ? 'bestätigter Wert' : when(c.bestaetigt_am))));
+      el('div', 'val', el('span', 'num', n(mmr)), neu
+        ? el('b', '', 'bestätigt', el('br'), when(c.bestaetigt_am))
+        : el('b', '', String(m.rank || '–'), el('br'), String(m.div || ''))));
     const has = ok(mmr) && ok(m.ssl) && m.ssl > 0, fill = el('i');
     fill.style.width = (has ? Math.min(100, mmr / m.ssl * 100).toFixed(1) : 0) + '%';
     box.append(el('div', 'bar', fill), el('div', 'ends', el('span', '', !has ? '–' : mmr >= m.ssl ? 'SSL erreicht' : `${n(m.ssl - mmr)} MMR bis SSL`), el('span', '', `SSL: ${n(m.ssl)}`)));

@@ -1,28 +1,50 @@
 {
   "updatedAt": "2026-12-10T16:29:34+01:00",
+  "geprueftAm": "10. Dezember 2026",
   "modes": {
     "1v1": {
+      "mmr": 1168,
+      "rank": "Grand Champion I",
+      "div": "Division I",
       "ssl": 1342
     },
     "2v2": {
+      "mmr": 1827,
+      "rank": "Grand Champion III",
+      "div": "Division III",
       "ssl": 1860,
       "peak": 1898,
       "matches": 945,
       "top": 0.3
     },
     "3v3": {
+      "mmr": 1627,
+      "rank": "Grand Champion II",
+      "div": "Division II",
       "ssl": 1864
     },
     "hoops": {
+      "mmr": 1095,
+      "rank": "Grand Champion I",
+      "div": "Division I",
       "ssl": 1270
     },
     "rumble": {
+      "mmr": 1149,
+      "rank": "Champion III",
+      "div": "Division III",
       "ssl": 1446
     },
     "dropshot": {
+      "mmr": 994,
+      "rank": "Champion II",
+      "div": "Division IV",
       "ssl": 1235
     },
     "snowday": {
+      "mmr": 964,
+      "rank": "Champion I",
+      "div": "Division IV",
       "ssl": 1275
     },
     "heatseeker": {
