@@ -412,11 +412,19 @@ class Uploader:
 
 # ---------------------------------------------------------------- Lesen
 
+GESEHENE_KONTEN = set()
+
+
 def melden(erg, speicher, e, leise=False):
     if erg is None:
         return
+    if erg.get("konto"):
+        GESEHENE_KONTEN.add(erg["konto"])
     name = e.get("konto_name", "").strip()
     if name and (erg["konto"] or "").strip().lower() != name.lower():
+        if not leise:
+            log(f"Suche von Konto \"{erg['konto'] or 'unbekannt'}\" übersprungen. "
+                f"In einstellungen.json steht \"{name}\" (muss genau gleich geschrieben sein).")
         return  # anderes Konto eingeloggt
     lokal = erg["zeit"].astimezone().strftime("%d.%m. %H:%M")
     if "fehler" in erg:
@@ -488,6 +496,11 @@ def tabelle(speicher):
     aus = speicher.ausgabe()
     print()
     print(f"Konto: {aus['konto'] or 'unbekannt'}")
+    name = speicher.e.get("konto_name", "").strip()
+    andere = sorted(k for k in GESEHENE_KONTEN if k.strip().lower() != name.lower())
+    if name and andere:
+        print(f"  Achtung: Im Log stehen Suchen von {', '.join(repr(k) for k in andere)},")
+        print(f"  eingetragen ist aber {name!r}. Diese Suchen werden nicht gezählt.")
     for modus, w in aus["modi"].items():
         name = NAMEN.get(modus, modus)
         if w:
