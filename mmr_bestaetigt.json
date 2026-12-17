@@ -1,0 +1,16 @@
+{
+  "format": 1,
+  "quelle": "Rocket League Launch.log, nur bestätigte Werte beim Suchstart",
+  "spieler": "zKeven.",
+  "zuletzt_bestaetigt": null,
+  "modi": {
+    "1v1": null,
+    "2v2": null,
+    "3v3": null,
+    "hoops": null,
+    "rumble": null,
+    "dropshot": null,
+    "snowday": null,
+    "heatseeker": null
+  }
+}
