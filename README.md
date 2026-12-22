@@ -1,12 +1,10 @@
 # zKeven. Ranks
 
-Ranks von zKeven. in Rocket League und Valorant: https://winterkrone.github.io/zkeven/
+Ranks von zKeven. in Rocket League und sein Elden-Ring-Fortschritt: https://winterkrone.github.io/zkeven/
 
 - `index.html`: die Website mit vier Designs
-- `ranks.json`: SSL-Grenzen, Season-Peak und Karriere-Werte (von Hand)
+- `ranks.json`: SSL-Grenzen, Season-Peak, Karriere-Werte und Elden Ring (`"elden": {"bosse": 3, "gesamt": 64}`), alles von Hand
 - `mmr_bestaetigt.json` im Branch `mmr-daten`: echte Rocket-League-MMR, lädt das PC-Programm hoch
-- `valorant.json`: Valorant-Rank, wird automatisch aktualisiert
-- `.github/workflows/valorant.yml` und `scripts/valorant.py`: holen den Valorant-Rank alle 10 Minuten. Dafür muss das Secret `HENRIK_KEY` gesetzt sein.
 
 ## pc-programm/
 
