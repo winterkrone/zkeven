@@ -280,7 +280,7 @@ function showElden() {
   if (box.contains(document.activeElement) && document.activeElement.tagName === 'INPUT') return;   // nicht beim Tippen neu zeichnen
   const [b, g] = eldenWerte(), has = b !== null && g !== null, fill = el('i');
   fill.style.width = (has ? Math.min(100, b / g * 100).toFixed(1) : 0) + '%';
-  box.replaceChildren(el('h2', '', 'Elden Ring'),
+  box.replaceChildren(el('h2', '', 'Elden Ring · Nightmare Seed'),
     el('div', 'val', el('span', 'num', has ? `${n(b)}/${n(g)}` : '–'), el('b', '', 'Bosse', el('br'), 'besiegt')),
     el('div', 'bar', fill),
     el('div', 'ends', el('span', '', !has ? '–' : b >= g ? 'Alle Bosse besiegt' : `noch ${n(g - b)} Bosse`), el('span', '', has ? `${Math.round(b / g * 100)} %` : '')));
