@@ -17,6 +17,11 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.45 Text,system-ui,sans-serif;overflow-x:clip}
 h1,h2,p,dl,dd{margin:0}
+.eld-admin{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.eld-admin input{flex:1 1 220px;min-height:44px;padding:0 12px;border:0;border-radius:4px;font:600 16px Text,system-ui,sans-serif}
+.eld-admin .eld-aus{background:transparent;color:var(--soft);box-shadow:inset 0 0 0 2px var(--soft)}
+.eld-msg{font-size:14px;font-weight:700;color:var(--soft);margin:10px 0 0}
+button:disabled{opacity:.5;cursor:default}
 button{font:800 16px Text,system-ui,sans-serif;min-height:44px;padding:0 16px;border:0;border-radius:4px;cursor:pointer;color:var(--on);background:var(--mark)}
 :focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 [hidden]{display:none!important}
@@ -206,16 +211,98 @@ load();
 setInterval(() => { if (!document.hidden) load(); }, 60000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
 
-// Elden Ring: besiegte Bosse stehen in ranks.json unter "elden" (von Hand eintragen)
+// Elden Ring: besiegte Bosse. Stand in elden.json (Branch mmr-daten), sonst ranks.json.
+// Ändern kann nur, wer einmal unter #admin den Schlüssel (GitHub-Token) in diesem Browser gespeichert hat.
+var ELDEN_RAW = 'https://raw.githubusercontent.com/winterkrone/zkeven/mmr-daten/elden.json';
+var ELDEN_API = 'https://api.github.com/repos/winterkrone/zkeven/contents/elden.json';
+var REPO_API = 'https://api.github.com/repos/winterkrone/zkeven';
+var elden = null, eldenMsg = '', eldenBusy = false;
+function eldenKey() { try { return localStorage.getItem('zk-elden-key') || ''; } catch { return ''; } }
+function eldenWerte() {
+  const e = (elden && ok(elden.bosse)) ? elden : (data?.elden || {});
+  const g = ok(e.gesamt) && e.gesamt > 0 ? e.gesamt : null, b = ok(e.bosse) ? e.bosse : null;
+  return [b, g];
+}
+async function eldenGh(method, url, body, key) {
+  const r = await fetch(url, {method, cache: 'no-store', headers: Object.assign({Authorization: 'Bearer ' + key, Accept: 'application/vnd.github+json'},
+    body ? {'Content-Type': 'application/json'} : {}), body: body ? JSON.stringify(body) : undefined});
+  let j = {}; try { j = await r.json(); } catch {}
+  return [r.status, j];
+}
+function eldenFehler(st) {
+  return ({401: 'Schlüssel ungültig oder abgelaufen.', 403: 'Dieser Schlüssel darf nichts ändern.', 404: 'Kein Zugriff aufs Repo (Schlüssel-Rechte prüfen).',
+    409: 'Gerade woanders geändert. Bitte nochmal drücken.', 422: 'Gerade woanders geändert. Bitte nochmal drücken.'})[st] || `Fehler (${st}). Bitte später nochmal.`;
+}
+async function eldenLaden() {
+  const key = eldenKey();
+  try {
+    if (key) {   // mit Schlüssel direkt über die API: immer der neueste Stand
+      const [st, j] = await eldenGh('GET', ELDEN_API + '?ref=mmr-daten', null, key);
+      if (st === 200) { const v = JSON.parse(atob(j.content.replace(/\s/g, ''))); if (ok(v.bosse)) elden = v; }
+    } else {
+      const r = await fetch(ELDEN_RAW + '?t=' + Math.floor(Date.now() / 60000), {cache: 'no-store'});
+      if (r.ok) { const v = await r.json(); if (ok(v.bosse)) elden = v; }
+    }
+  } catch {}
+  showElden();
+}
+async function eldenAendern(d) {
+  const key = eldenKey(); if (!key || eldenBusy) return;
+  eldenBusy = true; eldenMsg = 'Speichere …'; showElden();
+  try {
+    let [st, cur] = await eldenGh('GET', ELDEN_API + '?ref=mmr-daten', null, key);
+    let basis = data?.elden || {bosse: 0, gesamt: 64}, sha;
+    if (st === 200) { sha = cur.sha; try { basis = JSON.parse(atob(cur.content.replace(/\s/g, ''))); } catch {} }
+    else if (st !== 404) throw st;
+    const g = ok(basis.gesamt) && basis.gesamt > 0 ? basis.gesamt : 64;
+    const b = Math.max(0, Math.min(g, (ok(basis.bosse) ? basis.bosse : 0) + d));
+    const neu = {bosse: b, gesamt: g, geaendert: new Date().toISOString()};
+    const body = {message: `Elden Ring: ${b}/${g} Bosse`, branch: 'mmr-daten', content: btoa(JSON.stringify(neu, null, 2) + '\n')};
+    if (sha) body.sha = sha;
+    [st] = await eldenGh('PUT', ELDEN_API, body, key);
+    if (st !== 200 && st !== 201) throw st;
+    elden = neu; eldenMsg = `Gespeichert: ${b}/${g}. Besucher sehen es in ein paar Minuten.`;
+  } catch (f) { eldenMsg = typeof f === 'number' ? eldenFehler(f) : 'Keine Verbindung zu GitHub. Bitte nochmal versuchen.'; }
+  eldenBusy = false; showElden();
+}
+async function eldenAnmelden(key) {
+  eldenMsg = 'Prüfe Schlüssel …'; showElden();
+  try {
+    const [st, j] = await eldenGh('GET', REPO_API, null, key);
+    if (st !== 200) { eldenMsg = eldenFehler(st); }
+    else if (j.permissions && j.permissions.push === false) { eldenMsg = 'Dieser Schlüssel darf nichts ändern.'; }
+    else { try { localStorage.setItem('zk-elden-key', key); } catch {} eldenMsg = 'Angemeldet. Du kannst die Bosse jetzt ändern.'; if (location.hash === '#admin') history.replaceState(null, '', location.pathname + location.search); eldenLaden(); return; }
+  } catch { eldenMsg = 'Keine Verbindung zu GitHub.'; }
+  showElden();
+}
 function showElden() {
-  const box = $('elden'), e = data?.elden || {}, b = ok(e.bosse) ? e.bosse : null, g = ok(e.gesamt) && e.gesamt > 0 ? e.gesamt : null;
-  const fill = el('i'), has = b !== null && g !== null;
+  const box = $('elden');
+  if (box.contains(document.activeElement) && document.activeElement.tagName === 'INPUT') return;   // nicht beim Tippen neu zeichnen
+  const [b, g] = eldenWerte(), has = b !== null && g !== null, fill = el('i');
   fill.style.width = (has ? Math.min(100, b / g * 100).toFixed(1) : 0) + '%';
   box.replaceChildren(el('h2', '', 'Elden Ring'),
     el('div', 'val', el('span', 'num', has ? `${n(b)}/${n(g)}` : '–'), el('b', '', 'Bosse', el('br'), 'besiegt')),
     el('div', 'bar', fill),
     el('div', 'ends', el('span', '', !has ? '–' : b >= g ? 'Alle Bosse besiegt' : `noch ${n(g - b)} Bosse`), el('span', '', has ? `${Math.round(b / g * 100)} %` : '')));
+  if (eldenKey()) {
+    const minus = el('button', '', '−1 Boss'), plus = el('button', '', '+1 Boss'), aus = el('button', 'eld-aus', 'Abmelden');
+    for (const k of [minus, plus, aus]) k.type = 'button';
+    minus.disabled = eldenBusy || !has || b <= 0; plus.disabled = eldenBusy || !has || b >= g;
+    minus.onclick = () => eldenAendern(-1); plus.onclick = () => eldenAendern(1);
+    aus.onclick = () => { try { localStorage.removeItem('zk-elden-key'); } catch {} eldenMsg = 'Abgemeldet.'; showElden(); };
+    box.append(el('div', 'eld-admin', minus, plus, aus));
+  } else if (location.hash === '#admin') {
+    const inp = el('input'), save = el('button', '', 'Speichern');
+    inp.type = 'password'; inp.placeholder = 'Schlüssel einfügen'; inp.autocomplete = 'off'; inp.setAttribute('aria-label', 'Schlüssel'); save.type = 'button';
+    save.onclick = () => { const k = inp.value.trim(); if (k) { inp.blur(); eldenAnmelden(k); } };
+    inp.onkeydown = ev => { if (ev.key === 'Enter') save.click(); };
+    box.append(el('div', 'eld-admin', inp, save));
+  }
+  if (eldenMsg) box.append(el('p', 'eld-msg', eldenMsg));
 }
+eldenLaden();
+setInterval(() => { if (!document.hidden && !eldenBusy) eldenLaden(); }, 60000);
+window.addEventListener('hashchange', showElden);
 }
 </script>
 <script>
